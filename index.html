@@ -1,0 +1,294 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#161512">
+  <meta name="description" content="Chess Arena - Play chess, challenge friends, learn and improve.">
+  <title>Chess Arena | Play, Learn and Improve</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:,">
+
+  <!-- Libraries -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- App scripts: keep this order -->
+  <script defer src="supabase.js"></script>
+  <script defer src="script.js"></script>
+  <script defer src="auth.js"></script>
+</head>
+
+<body>
+<header class="site-header">
+  <a href="#" class="logo" data-page="home">♟ CHESS ARENA</a>
+
+  <button class="menu-toggle" id="menuToggle" aria-label="Open menu">☰</button>
+
+  <nav class="main-nav" id="mainNav">
+    <button class="nav-link active" data-page="home">Home</button>
+    <button class="nav-link" data-page="play">Play</button>
+    <button class="nav-link" data-page="online">Online</button>
+    <button class="nav-link" data-page="learn">Learn</button>
+    <button class="nav-link" data-page="puzzles">Puzzles</button>
+    <button class="nav-link" data-page="progress">Progress</button>
+  </nav>
+
+  <div class="header-account">
+    <span id="accountStatus">Guest player</span>
+    <button class="btn btn-small" id="loginBtn">Log in</button>
+    <button class="btn btn-small btn-secondary" id="logoutBtn" hidden>Log out</button>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- HOME -->
+  <section class="page active" id="home">
+    <div class="hero">
+      <div class="hero-content">
+        <span class="eyebrow">YOUR CHESS JOURNEY STARTS HERE</span>
+        <h1>Think. Play.<br><span>Become a Champion.</span></h1>
+        <p>Play against smart computer opponents, challenge friends online, solve puzzles and improve your chess skills.</p>
+        <div class="hero-actions">
+          <button class="btn" data-page="play">Play Chess</button>
+          <button class="btn btn-secondary" data-page="learn">Start Learning</button>
+        </div>
+      </div>
+      <div class="hero-board" aria-hidden="true">♜ ♞ ♝ ♛ ♚ ♝ ♞ ♜<br>♟ ♟ ♟ ♟ ♟ ♟ ♟ ♟<br>　　♙　♘　　<br>♙ ♙ ♙ ♙ ♙ ♙ ♙ ♙<br>♖ ♘ ♗ ♕ ♔ ♗ ♘ ♖</div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><span>Rating</span><strong id="homeRating">1200</strong></div>
+      <div class="stat-card"><span>Games played</span><strong id="homeGames">0</strong></div>
+      <div class="stat-card"><span>Puzzles solved</span><strong id="homePuzzles">0</strong></div>
+      <div class="stat-card"><span>Lessons completed</span><strong id="homeLessons">0</strong></div>
+    </div>
+
+    <h2>Explore Chess Arena</h2>
+    <div class="feature-grid">
+      <article class="feature-card"><div class="feature-icon">♟</div><h3>Play Chess</h3><p>Play locally against a friend or challenge the computer.</p><button class="text-button" data-page="play">Play now →</button></article>
+      <article class="feature-card"><div class="feature-icon">🌐</div><h3>Online Battles</h3><p>Create a room and invite another player to compete online.</p><button class="text-button" data-page="online">Go online →</button></article>
+      <article class="feature-card"><div class="feature-icon">📚</div><h3>Chess Lessons</h3><p>Learn chess fundamentals, tactics and strategy.</p><button class="text-button" data-page="learn">Learn now →</button></article>
+      <article class="feature-card"><div class="feature-icon">🧩</div><h3>Daily Puzzles</h3><p>Train your calculation and tactical awareness.</p><button class="text-button" data-page="puzzles">Solve puzzles →</button></article>
+    </div>
+  </section>
+
+  <!-- OFFLINE PLAY -->
+  <section class="page" id="play">
+    <div class="section-heading"><div><span class="eyebrow">OFFLINE CHESS</span><h1>Play Chess</h1></div></div>
+
+    <div class="game-layout">
+      <div class="board-panel">
+        <div class="player-bar">
+          <div><strong id="opponentName">Computer</strong><small id="opponentDescription">Chess Arena opponent</small></div>
+          <strong class="clock" id="blackClock">10:00</strong>
+        </div>
+        <div id="chessboard" class="chessboard" aria-label="Chess board"></div>
+        <div class="player-bar">
+          <div><strong id="playerName">You</strong><small id="playerDescription">White</small></div>
+          <strong class="clock" id="whiteClock">10:00</strong>
+        </div>
+        <p id="gameStatus" class="status-message" aria-live="polite">White to move.</p>
+        <div class="button-row">
+          <button class="btn" id="newGameBtn">New game</button>
+          <button class="btn btn-secondary" id="pauseGameBtn">Pause</button>
+          <button class="btn btn-secondary" id="undoBtn">Undo</button>
+          <button class="btn btn-secondary" id="flipBoardBtn">Flip</button>
+          <button class="btn btn-danger" id="resignBtn">Resign</button>
+        </div>
+      </div>
+
+      <aside class="side-panel">
+        <h3>Game settings</h3>
+        <label for="gameMode">Game mode</label>
+        <select id="gameMode"><option value="ai">Play against computer</option><option value="local">Two players locally</option></select>
+
+        <label for="aiDifficulty">Computer difficulty</label>
+        <select id="aiDifficulty">
+          <option value="beginner">Beginner</option>
+          <option value="easy">Easy</option>
+          <option value="intermediate" selected>Intermediate</option>
+          <option value="hard">Hard</option>
+          <option value="expert">Expert</option>
+          <option value="maximum">Maximum</option>
+        </select>
+
+        <label for="playerColor">Your colour</label>
+        <select id="playerColor"><option value="w">White</option><option value="b">Black</option></select>
+
+        <label for="timeControl">Time control</label>
+        <select id="timeControl">
+          <option value="60|0">1 minute</option>
+          <option value="120|1">2 minutes + 1 second</option>
+          <option value="180|0">3 minutes</option>
+          <option value="180|2">3 minutes + 2 seconds</option>
+          <option value="300|0">5 minutes</option>
+          <option value="600|0" selected>10 minutes</option>
+          <option value="900|10">15 minutes + 10 seconds</option>
+          <option value="1800|0">30 minutes</option>
+          <option value="0|0">Unlimited</option>
+          <option value="custom">Custom</option>
+        </select>
+
+        <div id="customTimeGroup" class="custom-time hidden">
+          <label for="customMinutes">Minutes</label><input id="customMinutes" type="number" min="1" max="180" value="10">
+          <label for="customIncrement">Increment (seconds)</label><input id="customIncrement" type="number" min="0" max="60" value="0">
+        </div>
+        <button class="btn full-width" id="applySettingsBtn">Apply settings</button>
+
+        <hr>
+        <h3>Captured pieces</h3>
+        <p class="captured-label">White captured</p><div id="whiteCaptured" class="captured-pieces">—</div>
+        <p class="captured-label">Black captured</p><div id="blackCaptured" class="captured-pieces">—</div>
+        <hr>
+        <h3>Move history</h3>
+        <div id="moveHistory" class="move-history">No moves yet.</div>
+        <button class="btn btn-secondary full-width" id="downloadPgnBtn">Download PGN</button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ONLINE -->
+  <section class="page" id="online">
+    <div class="section-heading"><div><span class="eyebrow">PLAY WITH FRIENDS</span><h1>Online Chess</h1></div></div>
+    <p id="onlineStatus" class="status-message">Log in to create or join an online game.</p>
+
+    <div class="online-lobby" id="onlineLobby">
+      <div class="feature-card">
+        <h3>Create a room</h3>
+        <p>Create a private game and share its room code with your opponent.</p>
+        <label for="onlineTimeControl">Time control</label>
+        <select id="onlineTimeControl">
+          <option value="300|0">5 minutes</option>
+          <option value="600|0" selected>10 minutes</option>
+          <option value="900|10">15 minutes + 10 seconds</option>
+          <option value="1800|0">30 minutes</option>
+          <option value="0|0">Unlimited</option>
+          <option value="custom">Custom</option>
+        </select>
+        <div id="onlineCustomTimeGroup" class="hidden">
+          <label for="onlineCustomMinutes">Minutes</label><input id="onlineCustomMinutes" type="number" min="1" max="180" value="10">
+          <label for="onlineCustomIncrement">Increment</label><input id="onlineCustomIncrement" type="number" min="0" max="60" value="0">
+        </div>
+        <button class="btn full-width" id="createRoomBtn">Create room</button>
+        <div id="createdRoomArea" class="room-code-area hidden">
+          <p>Your room code</p><strong id="onlineRoomCode"></strong>
+          <button class="btn btn-secondary full-width" id="copyRoomBtn">Copy room code</button>
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <h3>Join a room</h3>
+        <p>Enter the room code shared by another player.</p>
+        <label for="roomCodeInput">Room code</label>
+        <input id="roomCodeInput" maxlength="8" placeholder="ENTER CODE" autocomplete="off">
+        <button class="btn full-width" id="joinRoomBtn">Join room</button>
+      </div>
+    </div>
+
+    <div id="onlineGameArea" class="game-layout hidden">
+      <div class="board-panel">
+        <div class="player-bar"><strong id="onlineBlackPlayer">Black player</strong><strong class="clock" id="onlineBlackClock">10:00</strong></div>
+        <div id="onlineBoard" class="chessboard"></div>
+        <div class="player-bar"><strong id="onlineWhitePlayer">White player</strong><strong class="clock" id="onlineWhiteClock">10:00</strong></div>
+        <p id="onlineGameStatus" class="status-message">Waiting for opponent.</p>
+        <p id="onlineTurn" class="muted-text"></p>
+        <p class="muted-text">Room: <strong id="onlineGameCode"></strong> · You are <strong id="onlinePlayerColor"></strong></p>
+        <button class="btn btn-danger" id="onlineResignBtn">Resign</button>
+        <button class="btn btn-secondary" id="leaveRoomBtn">Leave room</button>
+      </div>
+      <aside class="side-panel">
+        <h3>Online move history</h3>
+        <div id="onlineMoveHistory" class="move-history">No moves yet.</div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- LEARN -->
+  <section class="page" id="learn">
+    <div class="section-heading"><div><span class="eyebrow">IMPROVE YOUR GAME</span><h1>Chess Lessons</h1></div></div>
+    <p>Work through these lessons in order and build a strong foundation.</p>
+    <div class="progress-track"><div id="lessonProgressBar" class="progress-fill"></div></div>
+    <p id="lessonProgressText">0 of 8 lessons completed</p>
+    <div id="lessonGrid" class="lesson-grid"></div>
+    <div id="lessonViewer" class="lesson-viewer hidden">
+      <button class="text-button" id="closeLessonBtn">← Back to lessons</button>
+      <h2 id="lessonTitle"></h2>
+      <div id="lessonContent"></div>
+      <button class="btn" id="completeLessonBtn">Mark lesson complete</button>
+    </div>
+  </section>
+
+  <!-- PUZZLES -->
+  <section class="page" id="puzzles">
+    <div class="section-heading"><div><span class="eyebrow">TACTICAL TRAINING</span><h1>Chess Puzzles</h1></div></div>
+    <div class="stats-grid">
+      <div class="stat-card"><span>Solved</span><strong id="puzzlesSolvedCount">0</strong></div>
+      <div class="stat-card"><span>Attempts</span><strong id="puzzlesAttemptCount">0</strong></div>
+      <div class="stat-card"><span>Points</span><strong id="puzzlesPoints">0</strong></div>
+    </div>
+    <div class="puzzle-card">
+      <div><span id="puzzleDifficulty" class="eyebrow">BEGINNER</span><h2 id="puzzleTitle">Find the best move</h2><p id="puzzleDescription">Find the winning move.</p><p>Puzzle <span id="puzzleNumber">1</span></p></div>
+      <div id="puzzleBoard" class="chessboard"></div>
+      <p id="puzzleFeedback" class="status-message">Choose a piece and make your move.</p>
+      <div class="button-row"><button class="btn btn-secondary" id="puzzleHintBtn">Hint</button><button class="btn" id="nextPuzzleBtn">Next puzzle</button></div>
+    </div>
+  </section>
+
+  <!-- PROGRESS -->
+  <section class="page" id="progress">
+    <div class="section-heading"><div><span class="eyebrow">YOUR PERFORMANCE</span><h1>Player Progress</h1></div></div>
+    <div class="stats-grid">
+      <div class="stat-card"><span>Rating</span><strong id="profileRating">1200</strong></div>
+      <div class="stat-card"><span>Games</span><strong id="profileGames">0</strong></div>
+      <div class="stat-card"><span>Wins</span><strong id="profileWins">0</strong></div>
+      <div class="stat-card"><span>Draws</span><strong id="profileDraws">0</strong></div>
+      <div class="stat-card"><span>Losses</span><strong id="profileLosses">0</strong></div>
+      <div class="stat-card"><span>Best rating</span><strong id="profileBestRating">1200</strong></div>
+    </div>
+    <div class="panel">
+      <h3>Rating history</h3>
+      <p id="chartEmptyMessage">Play games to start building your rating history.</p>
+      <canvas id="ratingChart"></canvas>
+    </div>
+    <div class="panel">
+      <h3>Recent games</h3>
+      <div id="recentGames">No games recorded yet.</div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><span>Lessons completed</span><strong id="profileLessons">0</strong></div>
+      <div class="stat-card"><span>Puzzles solved</span><strong id="profilePuzzles">0</strong></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- AUTHENTICATION MODAL: IDs retained for auth.js -->
+<div id="authSection" class="modal hidden">
+  <div class="modal-card">
+    <button class="modal-close" id="closeAuthBtn" aria-label="Close">×</button>
+    <h2 id="authTitle">Welcome to Chess Arena</h2>
+    <p id="authDescription">Log in or create your account.</p>
+    <form id="authForm">
+      <div id="displayNameGroup" class="hidden">
+        <label for="authDisplayName">Display name</label>
+        <input id="authDisplayName" type="text" maxlength="30" autocomplete="nickname">
+      </div>
+      <label for="authEmail">Email</label>
+      <input id="authEmail" type="email" required autocomplete="email">
+      <label for="authPassword">Password</label>
+      <input id="authPassword" type="password" required minlength="6" autocomplete="current-password">
+      <p id="authMessage" class="status-message" aria-live="polite"></p>
+      <button class="btn full-width" id="authSubmitBtn" type="submit">Log in</button>
+    </form>
+    <p class="auth-switch"><span id="authSwitchText">Don't have an account?</span> <button id="authSwitchBtn" class="text-button" type="button">Create account</button></p>
+    <p id="profileName"></p>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

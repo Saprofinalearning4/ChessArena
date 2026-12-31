@@ -293,3 +293,63 @@ hr { border:0; border-top:1px solid var(--border); width:100%; margin:15px 0; }
   .board-panel { padding:10px; }
   .button-row .btn { flex:1 1 auto; }
 }
+/* ==========================================================
+   GOOGLE BUTTON & AUTH MESSAGES
+========================================================== */
+.auth-message {
+  font-size: 13px;
+  margin: 10px 0 0;
+  min-height: 20px;
+}
+.auth-message.error {
+  color: #ff8a80;
+}
+.auth-message.success {
+  color: #a5d66e;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 12px;
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.btn-google {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #ffffff;
+  color: #1f1f1f;
+  border: 1px solid #dadce0;
+  border-radius: 7px;
+  padding: 11px 17px;
+  font-weight: 600;
+  font-size: 14px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  transition: background 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+.btn-google:hover {
+  background: #f7f8f8;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  transform: translateY(-1px);
+}
+.btn-google:active {
+  background: #eeeeee;
+  transform: translateY(0);
+}
+.btn-google svg {
+  flex-shrink: 0;
+}

@@ -196,21 +196,20 @@
 
         const status = $("accountStatus");
 
-        if (!user) {
+              if (!user) {
+         const savedGuest = localStorage.getItem("chessArenaGuestName");
+         status.textContent = savedGuest ? "Guest: " + savedGuest : "Guest";
 
-            status.textContent = "Guest";
+         $("loginBtn").classList.remove("hidden");
+         $("signupBtn").classList.remove("hidden");
+         $("logoutBtn").classList.add("hidden");
 
-            $("loginBtn").classList.remove("hidden");
-            $("signupBtn").classList.remove("hidden");
+         $("loginBtn").hidden = false;
+         $("signupBtn").hidden = false;
+         $("logoutBtn").hidden = true;
+         return;
+     }
 
-            $("logoutBtn").classList.add("hidden");
-
-            $("loginBtn").hidden = false;
-            $("signupBtn").hidden = false;
-            $("logoutBtn").hidden = true;
-
-            return;
-        }
 
         const displayName =
             playerProfile?.display_name ||
@@ -459,6 +458,77 @@
         }
 
     });
+         /* ======================================
+       GOOGLE SIGN-IN BUTTON
+    ====================================== */
+
+    const googleBtn = $("googleLoginBtn");
+
+    if (googleBtn) {
+        googleBtn.addEventListener("click", async event => {
+            event.preventDefault();
+
+            googleBtn.disabled = true;
+            showMessage("Redirecting to Google...", "");
+
+            try {
+                const { error } = await db.auth.signInWithOAuth({
+                    provider: "google",
+                    options: {
+                        redirectTo: window.location.origin + window.location.pathname
+                    }
+                });
+
+                if (error) {
+                    throw error;
+                }
+            } catch (error) {
+                console.error("Google sign-in error:", error);
+                showMessage(
+                    error.message || "Google sign-in failed.",
+                    "error"
+                );
+                googleBtn.disabled = false;
+            }
+        });
+    }
+    
+        /* ======================================
+       CONTINUE AS GUEST
+    ====================================== */
+
+    const guestBtn = $("guestLoginBtn");
+    const GUEST_NAME_KEY = "chessArenaGuestName";
+
+    function activateGuestMode(customName) {
+        const guestName =
+            (customName && customName.trim()) ||
+            localStorage.getItem(GUEST_NAME_KEY) ||
+            "Guest_" + Math.floor(1000 + Math.random() * 9000);
+
+        localStorage.setItem(GUEST_NAME_KEY, guestName);
+
+        const status = $("accountStatus");
+        if (status) {
+            status.textContent = "Guest: " + guestName;
+        }
+
+        const profileName = $("profileName");
+        if (profileName) {
+            profileName.textContent = guestName;
+        }
+
+        closeAuth();
+        showToast("Playing as " + guestName + " (progress saved locally)");
+    }
+
+    if (guestBtn) {
+        guestBtn.addEventListener("click", event => {
+            event.preventDefault();
+            const typedName = $("authDisplayName")?.value.trim();
+            activateGuestMode(typedName);
+        });
+    }
 
     /* ======================================
        LOGOUT
